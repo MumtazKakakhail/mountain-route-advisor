@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F7FA">
+  <title>Mountain Route Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Mountain Route Advisor home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 24.5 13.2 9l5.2 8.2 3.2-4.8L28 24.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m11 24.5 6.8-10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="23.5" cy="8.5" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Mountain Route Advisor</strong>
+          <span>Rule-based risk assessment + A* search for northern Pakistan</span>
+        </span>
+      </a>
+      <button class="theme-toggle icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="workspace-grid">
+      <aside class="left-column">
+        <section class="card planner-card" aria-labelledby="planner-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ROUTE PLANNER</p>
+              <h1 id="planner-title">Plan a trip</h1>
+            </div>
+            <span class="heading-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M7 5h12v12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+          <div id="api-alert" class="alert" role="alert" hidden>
+            <span id="api-alert-message"></span>
+            <button type="button" class="alert-dismiss" id="alert-dismiss" aria-label="Dismiss error">×</button>
+          </div>
+          <form id="trip-form">
+            <label class="field-label" for="start-city">Start</label>
+            <div class="select-wrap">
+              <select id="start-city" name="start" required disabled aria-label="Start city">
+                <option value="">Loading cities…</option>
+              </select>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </div>
+            <label class="field-label" for="goal-city">Destination</label>
+            <div class="select-wrap">
+              <select id="goal-city" name="goal" required disabled aria-label="Destination city">
+                <option value="">Loading cities…</option>
+              </select>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </div>
+            <label class="field-label" for="month-select">Travel month</label>
+            <div class="select-wrap">
+              <select id="month-select" name="month" required>
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5">May</option><option value="6">June</option>
+                <option value="7" selected>July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+              </select>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </div>
+            <fieldset class="choice-field">
+              <legend>Weather</legend>
+              <div class="segmented-control" id="weather-options">
+                <label><input type="radio" name="weather" value="none" checked><span>Clear</span></label>
+                <label><input type="radio" name="weather" value="moderate"><span>Moderate</span></label>
+                <label><input type="radio" name="weather" value="heavy"><span>Heavy</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="choice-field vehicle-field">
+              <legend>Vehicle</legend>
+              <div class="segmented-control" id="vehicle-options">
+                <label><input type="radio" name="vehicle" value="sedan" checked><span>Sedan</span></label>
+                <label><input type="radio" name="vehicle" value="4x4"><span>4×4</span></label>
+              </div>
+            </fieldset>
+            <button class="primary-button" id="submit-button" type="submit" disabled>
+              <span class="button-label">Find safest route</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+            </button>
+          </form>
+          <div class="scenario-section">
+            <div class="scenario-heading">
+              <span class="field-label">Try a scenario</span>
+              <span class="scenario-hint">One tap to explore</span>
+            </div>
+            <div class="scenario-chips" id="scenario-chips" aria-label="Example trip scenarios"></div>
+          </div>
+        </section>
+        <div class="method-note">
+          <span class="method-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p>Routes balance real road distance with seasonal and weather risks.</p>
+        </div>
+      </aside>
+
+      <div class="right-column" aria-live="polite" aria-busy="false" id="results-region">
+        <section class="card summary-card" aria-labelledby="summary-title">
+          <div class="summary-topline">
+            <div>
+              <p class="eyebrow">TRIP OVERVIEW</p>
+              <h2 id="summary-title">Your route, considered</h2>
+            </div>
+            <span id="worst-risk-badge" class="risk-badge risk-low">Awaiting plan</span>
+          </div>
+          <div class="empty-summary" id="empty-summary">
+            <span class="empty-route-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none"><circle cx="9" cy="29" r="4" stroke="currentColor" stroke-width="1.7"/><circle cx="31" cy="11" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 27c5-2 2-8 9-9s5-5 7-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2 3"/></svg>
+            </span>
+            <div>
+              <strong>Ready when you are</strong>
+              <p>Choose your trip conditions to see a risk-aware route and its reasoning.</p>
+            </div>
+          </div>
+          <div id="route-summary" hidden>
+            <div id="route-steps" class="route-steps" aria-label="Recommended route"></div>
+            <div id="no-route-message" class="no-route-message" hidden>
+              <strong>No safe route under these conditions</strong>
+              <p>Every available route to this destination requires at least one closed road. Try another month, weather condition, or vehicle.</p>
+            </div>
+            <div class="stats-grid" id="stats-grid">
+              <div class="stat-tile"><span class="stat-label">Real distance</span><strong><span id="stat-distance">—</span><small>km</small></strong></div>
+              <div class="stat-tile"><span class="stat-label">Risk-weighted cost</span><strong><span id="stat-cost">—</span><small>km</small></strong></div>
+              <div class="stat-tile"><span class="stat-label">Nodes expanded</span><strong><span id="stat-expanded">—</span></strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card map-card" aria-labelledby="map-title">
+          <div class="map-heading">
+            <div>
+              <p class="eyebrow">NETWORK VIEW</p>
+              <h2 id="map-title">Road risk map</h2>
+            </div>
+            <span class="map-caption">Northern Pakistan · schematic</span>
+          </div>
+          <div class="map-frame" id="map-frame">
+            <svg id="network-map" viewBox="0 0 840 440" role="group" aria-label="Interactive map of cities and road risks" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="map-tooltip" id="map-tooltip" role="status" hidden></div>
+          </div>
+          <div class="map-legend" aria-label="Map legend">
+            <span><i class="legend-line risk-low"></i>Low</span>
+            <span><i class="legend-line risk-medium"></i>Medium</span>
+            <span><i class="legend-line risk-high"></i>High</span>
+            <span><i class="legend-line risk-closed"></i>Closed · dashed</span>
+            <span><i class="legend-line legend-route"></i>Recommended route</span>
+          </div>
+        </section>
+
+        <section class="card explanation-card" aria-labelledby="explanation-title">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">THE REASONING</p>
+              <h2 id="explanation-title">Backward-chaining explanation</h2>
+            </div>
+          </div>
+          <div id="explanations" class="explanation-list">
+            <p class="muted-copy">Road-by-road explanations will appear after you plan a trip.</p>
+          </div>
+        </section>
+
+        <section class="card comparison-card" aria-labelledby="comparison-title">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">SEARCH METHODS</p>
+              <h2 id="comparison-title">Algorithm comparison</h2>
+            </div>
+            <span class="comparison-note">Same risk-weighted network</span>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Algorithm comparison table">
+            <table>
+              <thead><tr><th scope="col">Algorithm</th><th scope="col">Route</th><th scope="col">Real km</th><th scope="col">Cost</th><th scope="col">Nodes expanded</th><th scope="col">Result</th></tr></thead>
+              <tbody id="algorithm-rows">
+                <tr><td class="table-empty" colspan="6">Search results will appear here after planning a trip.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <details class="card knowledge-card">
+          <summary>
+            <span>
+              <span class="eyebrow">THE KNOWLEDGE BASE</span>
+              <strong>Knowledge base (rules)</strong>
+            </span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+          </summary>
+          <div id="rules-list" class="rules-list"><p class="muted-copy">Loading rules…</p></div>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <p>Prototype — decision-support demo, not a safety tool. Distances and some road flags are assumptions.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -21,6 +21,13 @@ python tests/run_scenarios.py                              # evaluation + writes
 Weather: `none`, `moderate`, `heavy`. Vehicle: `sedan`, `4x4`. Month: 1-12.
 Cities: Islamabad, Abbottabad, Mansehra, Naran, Besham, Chilas, Gilgit, Hunza, Skardu, Peshawar, Mingora.
 
+## Run the web UI
+```
+python src/api.py
+```
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The local, standard-library-only
+server provides the JSON API and serves the frontend; press Ctrl+C in the terminal to stop it.
+
 ## Folder structure
 ```
 mountain-route-advisor/
@@ -30,10 +37,15 @@ mountain-route-advisor/
 │   ├── cities.csv          city coordinates (used by the A* heuristic)
 │   └── roads.csv           road segments: distance + attributes + source note
 ├── src/
+│   ├── api.py              local JSON API and web UI server
 │   ├── graph.py            loads data, builds the graph, straight-line heuristic
 │   ├── search.py           BFS, DFS, iterative deepening, UCS, best-first, A*
 │   ├── rules.py            the expert system: rules, forward + backward chaining
 │   └── advisor.py          main program (command line)
+├── frontend/
+│   ├── index.html          accessible route-planning interface
+│   ├── styles.css          responsive Glacier theme
+│   └── app.js              plain JavaScript UI and interactive map
 ├── tests/
 │   └── run_scenarios.py    6 test scenarios + correctness checks
 ├── reports/
