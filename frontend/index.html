@@ -66,6 +66,14 @@
               </select>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </div>
+            <label class="field-label" for="via-city">Prefer route via <span class="optional-label">OPTIONAL</span></label>
+            <div class="select-wrap">
+              <select id="via-city" name="via" disabled aria-label="Optional route waypoint">
+                <option value="">Loading destinations…</option>
+              </select>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </div>
+            <p class="field-help">Choose a pass or town to include it in the route. A* may find a longer journey.</p>
             <label class="field-label" for="month-select">Travel month</label>
             <div class="select-wrap">
               <select id="month-select" name="month" required>
@@ -214,7 +222,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span class="footer-dot" aria-hidden="true"></span>
-      <p>Prototype — decision-support demo, not a safety tool. Distances and some road flags are assumptions.</p>
+      <p>Prototype only — estimated road distances and risk flags are unverified; some destinations require hiking. Not a safety tool.</p>
     </div>
   </footer>
 </body>

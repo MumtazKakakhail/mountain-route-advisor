@@ -15,6 +15,23 @@ PORT = 8000
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 WEATHER = ("none", "moderate", "heavy")
 VEHICLES = ("sedan", "4x4")
+CITY_GROUPS = {
+    "Islamabad": "Western approach", "Peshawar": "Western approach",
+    "Mingora": "Western approach", "Abbottabad": "Western approach",
+    "Mansehra": "Western approach", "Besham": "Western approach",
+    "Naran": "Western approach", "Dir": "Western approach", "Drosh": "Western approach",
+    "Chitral": "Chitral & Shandur", "Mastuj": "Chitral & Shandur",
+    "Shandur Pass": "Chitral & Shandur", "Phander": "Chitral & Shandur",
+    "Gupis": "Chitral & Shandur", "Ghizer": "Chitral & Shandur",
+    "Chilas": "Karakoram corridor", "Raikot Bridge (Fairy Meadows trailhead)": "Karakoram corridor",
+    "Gilgit": "Gilgit & Hunza", "Hunza": "Gilgit & Hunza",
+    "Naltar Valley": "Gilgit & Hunza", "Karimabad": "Gilgit & Hunza",
+    "Attabad Lake": "Gilgit & Hunza", "Passu": "Gilgit & Hunza",
+    "Sost": "Gilgit & Hunza", "Khunjerab Pass": "Gilgit & Hunza",
+    "Skardu": "Baltistan", "Shigar": "Baltistan", "Khaplu": "Baltistan",
+    "Kharmang": "Baltistan", "Deosai Plains": "Baltistan",
+    "Astore": "Baltistan", "Rama Meadows": "Baltistan",
+}
 STATIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -31,11 +48,21 @@ def _meta():
     segments = load_segments()
     return {
         "cities": [
-            {"name": name, "lat": coordinates[0], "lon": coordinates[1]}
+            {
+                "name": name,
+                "lat": coordinates[0],
+                "lon": coordinates[1],
+                "group": CITY_GROUPS.get(name, "Other destinations"),
+            }
             for name, coordinates in cities.items()
         ],
         "segments": [
-            {"a": segment.city_a, "b": segment.city_b, "distance_km": _rounded(segment.distance)}
+            {
+                "a": segment.city_a,
+                "b": segment.city_b,
+                "distance_km": _rounded(segment.distance),
+                "source": segment.source,
+            }
             for segment in segments
         ],
         "weather": list(WEATHER),
@@ -60,6 +87,7 @@ def _make_plan(payload):
 
     start = payload.get("start")
     goal = payload.get("goal")
+    via = payload.get("via")
     month = payload.get("month")
     weather = payload.get("weather")
     vehicle = payload.get("vehicle")
@@ -71,6 +99,13 @@ def _make_plan(payload):
         raise ValueError("Choose a valid destination city.")
     if start == goal:
         raise ValueError("Start and destination must be different cities.")
+    if via is not None and via != "":
+        if not isinstance(via, str) or via not in cities:
+            raise ValueError("Choose a valid waypoint or leave the waypoint empty.")
+        if via in (start, goal):
+            raise ValueError("The waypoint must differ from the start and destination.")
+    else:
+        via = None
     if isinstance(month, bool) or not isinstance(month, int) or not 1 <= month <= 12:
         raise ValueError("Month must be a whole number from 1 to 12.")
     if weather not in WEATHER:
@@ -79,8 +114,32 @@ def _make_plan(payload):
         raise ValueError("Vehicle must be sedan or 4x4.")
 
     facts = {"month": month, "weather": weather, "vehicle": vehicle}
-    plan = plan_trip(start, goal, facts)
-    astar_result = plan["results"]["A*"]
+    route_points = [start] + ([via] if via else []) + [goal]
+    plans = [
+        plan_trip(first, second, facts)
+        for first, second in zip(route_points, route_points[1:])
+    ]
+    plan = plans[0]
+    combined_results = {}
+    for name in plan["results"]:
+        paths = []
+        cost = 0.0
+        expanded = 0
+        has_path = True
+        for leg_plan in plans:
+            result = leg_plan["results"][name]
+            expanded += result.expanded
+            if result.path is None:
+                has_path = False
+                continue
+            paths.extend(result.path if not paths else result.path[1:])
+            cost += result.cost
+        combined_results[name] = type(plan["results"][name])(
+            paths if has_path else None,
+            cost if has_path else None,
+            expanded,
+        )
+    astar_result = combined_results["A*"]
     recommended = None
     if astar_result.path is not None:
         recommended = {
@@ -102,15 +161,19 @@ def _make_plan(payload):
             "rules": [rule.name for rule in fired],
             "explanation": explain(segment, facts, plan["assessment"]),
             "on_route": segment.key in route_edges,
+            "source": segment.source,
         })
 
     algorithms = []
-    for name, result in plan["results"].items():
+    for name, result in combined_results.items():
         has_path = result.path is not None
+        real_distance = sum(real_km(leg_plan, leg_result.path) for leg_plan in plans
+                            for leg_result in [leg_plan["results"][name]]
+                            if leg_result.path is not None) if has_path else None
         algorithms.append({
             "name": name,
             "path": result.path,
-            "real_km": _rounded(real_km(plan, result.path)) if has_path else None,
+            "real_km": _rounded(real_distance) if has_path else None,
             "cost": _rounded(result.cost) if has_path else None,
             "expanded": result.expanded,
             "optimal": (
@@ -123,6 +186,7 @@ def _make_plan(payload):
     return {
         "start": start,
         "goal": goal,
+        "via": via,
         "facts": facts,
         "recommended": recommended,
         "segments": segments,

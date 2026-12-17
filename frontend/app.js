@@ -7,6 +7,7 @@ const SCENARIOS = [
   { label: "S4 · Rain + 4×4", start: "Islamabad", goal: "Gilgit", month: 7, weather: "moderate", vehicle: "4x4" },
   { label: "S5 · Heavy rain", start: "Islamabad", goal: "Gilgit", month: 7, weather: "heavy", vehicle: "sedan" },
   { label: "S6 · Skardu winter", start: "Islamabad", goal: "Skardu", month: 12, weather: "moderate", vehicle: "4x4" },
+  { label: "S7 · Shandur summer", start: "Islamabad", goal: "Gilgit", via: "Shandur Pass", month: 7, weather: "none", vehicle: "sedan" },
 ];
 const RISK_ORDER = { low: 0, medium: 1, high: 2, closed: 3 };
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -14,6 +15,7 @@ const elements = {
   form: document.getElementById("trip-form"),
   start: document.getElementById("start-city"),
   goal: document.getElementById("goal-city"),
+  via: document.getElementById("via-city"),
   month: document.getElementById("month-select"),
   submit: document.getElementById("submit-button"),
   alert: document.getElementById("api-alert"),
@@ -70,15 +72,32 @@ function setLoading(loading) {
   elements.results.setAttribute("aria-busy", String(loading));
 }
 
-function addOptions(select, cities, selectedName) {
+function addOptions(select, cities, selectedName, includeNoPreference = false) {
   select.replaceChildren();
-  cities.forEach((city) => {
+  if (includeNoPreference) {
     const option = document.createElement("option");
-    option.value = city.name;
-    option.textContent = city.name;
+    option.value = "";
+    option.textContent = "No preferred waypoint";
     select.append(option);
+  }
+  const groupedCities = new Map();
+  cities.forEach((city) => {
+    const groupName = city.group || "Destinations";
+    if (!groupedCities.has(groupName)) groupedCities.set(groupName, []);
+    groupedCities.get(groupName).push(city);
   });
-  if (selectedName) select.value = selectedName;
+  groupedCities.forEach((groupCities, groupName) => {
+    const group = document.createElement("optgroup");
+    group.label = groupName;
+    groupCities.forEach((city) => {
+      const option = document.createElement("option");
+      option.value = city.name;
+      option.textContent = city.name;
+      group.append(option);
+    });
+    select.append(group);
+  });
+  select.value = selectedName || "";
   select.disabled = false;
 }
 
@@ -89,6 +108,7 @@ function renderScenarios() {
     button.addEventListener("click", () => {
       elements.start.value = scenario.start;
       elements.goal.value = scenario.goal;
+      elements.via.value = scenario.via || "";
       elements.month.value = String(scenario.month);
       document.querySelector(`input[name="weather"][value="${scenario.weather}"]`).checked = true;
       document.querySelector(`input[name="vehicle"][value="${scenario.vehicle}"]`).checked = true;
@@ -118,6 +138,7 @@ function readForm() {
   return {
     start: elements.start.value,
     goal: elements.goal.value,
+    via: elements.via.value || null,
     month: Number(elements.month.value),
     weather: document.querySelector('input[name="weather"]:checked').value,
     vehicle: document.querySelector('input[name="vehicle"]:checked').value,
@@ -302,7 +323,7 @@ function renderMap(plan) {
 
   meta.segments.forEach((road) => {
     const status = segmentRisks.get(edgeKey(road));
-    const risk = status ? status.risk : "low";
+    const risk = status ? status.risk : "unassessed";
     const first = points.get(road.a);
     const second = points.get(road.b);
     const line = makeSvg("line", {
@@ -311,7 +332,10 @@ function renderMap(plan) {
       "aria-label": status ? mapDescriptionForSegment(status) : `${road.a} to ${road.b}, ${road.distance_km} km, risk not assessed yet`,
     });
     const title = makeSvg("title", {});
-    title.textContent = status ? mapDescriptionForSegment(status) : `${road.a} — ${road.b}, ${road.distance_km} km. Run a trip plan to assess risk.`;
+    const source = road.source ? ` Data note: ${road.source}.` : "";
+    title.textContent = status
+      ? `${mapDescriptionForSegment(status)} Data note: ${status.source || road.source || "prototype estimate; not field-verified"}.`
+      : `${road.a} — ${road.b}, ${road.distance_km} km. Risk not assessed yet.${source}`;
     line.append(title);
     attachMapTooltip(line, title.textContent);
     layerRoads.append(line);
@@ -392,6 +416,7 @@ async function loadMeta() {
     meta = data;
     addOptions(elements.start, data.cities, "Islamabad");
     addOptions(elements.goal, data.cities, "Gilgit");
+    addOptions(elements.via, data.cities, "", true);
     elements.submit.disabled = false;
     renderRules();
     renderScenarios();
