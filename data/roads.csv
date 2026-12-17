@@ -1,0 +1,13 @@
+city_a,city_b,distance_km,high_pass,landslide_prone,rough_road,source
+Islamabad,Abbottabad,120,no,no,no,approx distance - verify on Google Maps
+Abbottabad,Mansehra,25,no,no,no,approx distance - verify on Google Maps
+Mansehra,Besham,125,no,no,no,approx distance - verify on Google Maps
+Mansehra,Naran,120,no,yes,no,approx distance; landslide flag is an ASSUMPTION - verify
+Naran,Chilas,140,yes,no,yes,Babusar Pass road; approx distance; pass/rough flags need verification
+Besham,Chilas,230,no,yes,no,Karakoram Highway Kohistan section; landslide flag is an ASSUMPTION - verify
+Chilas,Gilgit,120,no,no,no,approx distance - verify on Google Maps
+Gilgit,Hunza,100,no,no,no,approx distance - verify on Google Maps
+Gilgit,Skardu,235,no,yes,no,approx distance; landslide flag is an ASSUMPTION - verify
+Islamabad,Peshawar,180,no,no,no,approx distance - verify on Google Maps
+Peshawar,Mingora,170,no,no,no,approx distance - verify on Google Maps
+Mingora,Besham,70,no,no,no,approx distance - verify on Google Maps
