@@ -380,6 +380,11 @@ h2 { font-size: 18px; line-height: 1.35; font-weight: 630; }
 .map-heading { align-items: center; margin-bottom: 10px; }
 .map-heading h2 { font-size: 16px; }
 .map-caption, .comparison-note { color: var(--faint); font-size: 10px; }
+.region-index { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 11px; }
+.region-index-title { flex: 0 0 100%; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.region-tag { min-height: 34px; display: inline-flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); color: var(--ink); font-size: 12px; }
+.region-tag strong { font-weight: 650; }
+.region-count { min-width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .map-frame { position: relative; overflow: hidden; min-height: 200px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-subtle); }
 #network-map { width: 100%; height: auto; min-height: 200px; max-height: 430px; overflow: visible; }
 .map-road { fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: .92; vector-effect: non-scaling-stroke; }
@@ -394,7 +399,7 @@ h2 { font-size: 18px; line-height: 1.35; font-weight: 630; }
 .map-city-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .map-city-dot.is-start, .map-city-dot.is-goal { stroke: var(--accent); stroke-width: 2.7; }
 .map-city-halo { fill: var(--accent); opacity: .12; }
-.map-city-label { fill: var(--muted); font-family: var(--font); font-size: 11px; font-weight: 550; paint-order: stroke; stroke: var(--surface-subtle); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.map-city-label { fill: var(--ink); font-family: var(--font); font-size: 13px; font-weight: 550; paint-order: stroke; stroke: var(--surface-subtle); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 .map-city-label.is-endpoint { fill: var(--ink); font-weight: 700; }
 .map-city-group { cursor: help; }
 .map-city-group:focus { outline: none; }
@@ -405,6 +410,7 @@ h2 { font-size: 18px; line-height: 1.35; font-weight: 630; }
 .legend-line.risk-medium { border-color: var(--amber); }
 .legend-line.risk-high { border-color: var(--red); }
 .legend-line.risk-closed { border-color: var(--slate); border-top-style: dashed; }
+.legend-line.risk-unassessed { border-color: var(--faint); border-top-style: dashed; }
 .legend-route { border-color: var(--accent); border-top-width: 4px; }
 .map-tooltip { position: absolute; z-index: 2; top: 12px; left: 12px; max-width: min(310px, calc(100% - 24px)); padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raised); font-size: 11px; line-height: 1.5; pointer-events: none; }
 
@@ -494,7 +500,9 @@ tr.astar-row td:first-child { color: var(--accent-ink); }
   .stat-tile strong { font-size: 19px; }
   .map-card, .explanation-card, .comparison-card { padding: 16px 13px; }
   .map-caption { max-width: 100px; text-align: right; line-height: 1.4; }
-  #network-map { min-height: 185px; }
+  .map-frame { overflow-x: auto; overscroll-behavior-x: contain; }
+  #network-map { width: 720px; max-width: none; height: 390px; min-height: 390px; max-height: none; }
+  .region-tag { min-height: 34px; font-size: 11px; }
   .map-legend { gap: 8px 12px; font-size: 9px; }
   .compact-heading h2 { font-size: 15px; }
   .comparison-note { max-width: 90px; text-align: right; line-height: 1.4; }

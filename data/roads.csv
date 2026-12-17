@@ -16,7 +16,7 @@ Dir,Drosh,95,no,yes,yes,prototype estimate via Lowari Tunnel; verify road distan
 Drosh,Chitral,45,no,no,no,prototype estimate; approximate road distance and risk flags not field-verified
 Chitral,Mastuj,75,no,no,yes,prototype estimate; approximate road distance and risk flags not field-verified
 Mastuj,Shandur Pass,105,yes,no,yes,prototype estimate; high-pass seasonal closure is an assumption
-Shandur Pass,Phander,62,yes,no,yes,prototype estimate; high-pass seasonal closure is an assumption
+Shandur Pass,Phander,80,yes,no,yes,prototype estimate; high-pass seasonal closure is an assumption
 Phander,Gupis,48,no,no,yes,prototype estimate; approximate road distance and risk flags not field-verified
 Gupis,Ghizer,38,no,no,no,prototype estimate; approximate road distance and risk flags not field-verified
 Ghizer,Gilgit,125,no,yes,no,prototype estimate; landslide flag and distance not field-verified
@@ -33,5 +33,5 @@ Skardu,Deosai Plains,55,yes,no,yes,prototype estimate; high-pass seasonal closur
 Deosai Plains,Astore,110,yes,no,yes,prototype estimate; high-pass seasonal closure is an assumption
 Astore,Rama Meadows,12,no,no,yes,prototype estimate; approximate road distance and risk flags not field-verified
 Astore,Gilgit,140,no,yes,no,prototype estimate; landslide flag and distance not field-verified
-Chilas,Raikot Bridge (Fairy Meadows trailhead),60,no,no,no,prototype estimate; trailhead only, Fairy Meadows requires hiking
-Raikot Bridge (Fairy Meadows trailhead),Gilgit,75,no,no,no,prototype estimate; trailhead only, Fairy Meadows requires hiking
+Chilas,Raikot Bridge (Fairy Meadows trailhead),60,no,no,no,prototype estimate; trailhead only; Fairy Meadows requires hiking
+Raikot Bridge (Fairy Meadows trailhead),Gilgit,75,no,no,no,prototype estimate; trailhead only; Fairy Meadows requires hiking

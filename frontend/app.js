@@ -34,6 +34,7 @@ const elements = {
   algorithmRows: document.getElementById("algorithm-rows"),
   rulesList: document.getElementById("rules-list"),
   scenarioChips: document.getElementById("scenario-chips"),
+  regionIndex: document.getElementById("region-index"),
   themeToggle: document.getElementById("theme-toggle"),
 };
 
@@ -118,6 +119,16 @@ function renderScenarios() {
   });
 }
 
+function refreshWaypointOptions() {
+  if (!meta) return;
+  const currentWaypoint = elements.via.value;
+  const candidates = meta.cities.filter((city) =>
+    city.name !== elements.start.value && city.name !== elements.goal.value
+  );
+  const selectedWaypoint = candidates.some((city) => city.name === currentWaypoint) ? currentWaypoint : "";
+  addOptions(elements.via, candidates, selectedWaypoint, true);
+}
+
 function renderRules() {
   elements.rulesList.replaceChildren();
   meta.rules.forEach((rule) => {
@@ -126,6 +137,28 @@ function renderRules() {
     row.append(makeElement("span", "rule-description", rule.description));
     row.append(makeRiskBadge(rule.level, rule.level.toUpperCase()));
     elements.rulesList.append(row);
+  });
+}
+
+function renderRegionIndex() {
+  const regionOrder = [
+    "Western approach",
+    "Chitral & Shandur",
+    "Karakoram corridor",
+    "Gilgit & Hunza",
+    "Baltistan",
+  ];
+  const counts = new Map();
+  meta.cities.forEach((city) => counts.set(city.group, (counts.get(city.group) || 0) + 1));
+  elements.regionIndex.replaceChildren();
+  elements.regionIndex.append(makeElement("span", "region-index-title", "Regions in this network"));
+  regionOrder.forEach((region) => {
+    const count = counts.get(region);
+    if (!count) return;
+    const tag = makeElement("span", "region-tag");
+    tag.append(makeElement("strong", "", region));
+    tag.append(makeElement("span", "region-count", String(count)));
+    elements.regionIndex.append(tag);
   });
 }
 
@@ -236,9 +269,9 @@ function renderAlgorithms(algorithms) {
 }
 
 function coordinatesForCities(cities) {
-  const width = 840;
-  const height = 440;
-  const padding = { x: 68, y: 48 };
+  const width = 960;
+  const height = 520;
+  const padding = { x: 78, y: 58 };
   const longitudes = cities.map((city) => city.lon);
   const latitudes = cities.map((city) => city.lat);
   const minLon = Math.min(...longitudes);
@@ -288,26 +321,29 @@ function hideMapTooltip() {
 }
 
 function pickLabelPosition(point, name, placed) {
-  const options = [
-    [10, -9], [10, 15], [-10 - name.length * 6.2, -9],
-    [-10 - name.length * 6.2, 15], [0, -17], [0, 24],
+  const textWidth = Math.max(22, name.length * 7.2);
+  const offsets = [
+    [11, -9], [11, 16], [-11, -9], [-11, 16], [0, -18], [0, 25],
+    [18, -25], [18, 31], [-18, -25], [-18, 31], [0, -36], [0, 43],
+    [29, -9], [-29, -9], [29, 16], [-29, 16],
   ];
-  for (const [dx, dy] of options) {
+  for (const [dx, dy] of offsets) {
     const x = point.x + dx;
     const y = point.y + dy;
-    const box = { left: x - 3, right: x + name.length * 6.2 + 3, top: y - 11, bottom: y + 3 };
+    const anchor = dx < 0 ? "end" : dx === 0 ? "middle" : "start";
+    const left = anchor === "end" ? x - textWidth : anchor === "middle" ? x - textWidth / 2 : x;
+    const box = { left: left - 3, right: left + textWidth + 3, top: y - 13, bottom: y + 4 };
+    if (box.left < 4 || box.right > 956 || box.top < 4 || box.bottom > 516) continue;
     const collision = placed.some((other) =>
-      box.left < other.right + 4 && box.right + 4 > other.left &&
-      box.top < other.bottom + 3 && box.bottom + 3 > other.top
+      box.left < other.right + 5 && box.right + 5 > other.left &&
+      box.top < other.bottom + 4 && box.bottom + 4 > other.top
     );
     if (!collision) {
       placed.push(box);
-      return { x, y };
+      return { x, y, anchor };
     }
   }
-  const fallback = { left: point.x + 11, right: point.x + 20 + name.length * 6, top: point.y + 14, bottom: point.y + 29 };
-  placed.push(fallback);
-  return { x: point.x + 14, y: point.y + 25 };
+  return null;
 }
 
 function renderMap(plan) {
@@ -352,7 +388,13 @@ function renderMap(plan) {
   }
 
   const placedLabels = [];
-  cities.forEach((city) => {
+  const routeCities = new Set(plan && plan.recommended ? plan.recommended.path : []);
+  const labelOrder = [...cities].sort((first, second) => {
+    const firstPriority = first.name === start || first.name === goal ? 2 : routeCities.has(first.name) ? 1 : 0;
+    const secondPriority = second.name === start || second.name === goal ? 2 : routeCities.has(second.name) ? 1 : 0;
+    return secondPriority - firstPriority;
+  });
+  labelOrder.forEach((city) => {
     const point = points.get(city.name);
     const isStart = city.name === start;
     const isGoal = city.name === goal;
@@ -366,12 +408,15 @@ function renderMap(plan) {
     if (isStart || isGoal) group.append(makeSvg("circle", { cx: point.x, cy: point.y, r: 12, class: "map-city-halo" }));
     group.append(makeSvg("circle", { cx: point.x, cy: point.y, r: isStart || isGoal ? 5 : 3.5, class: `map-city-dot${isStart || isGoal ? " is-start" : ""}${isGoal ? " is-goal" : ""}` }));
     const labelPosition = pickLabelPosition(point, city.name, placedLabels);
-    group.append(makeSvg("text", {
-      x: labelPosition.x, y: labelPosition.y,
-      class: `map-city-label${isStart || isGoal ? " is-endpoint" : ""}`,
-      "text-anchor": labelPosition.x < point.x ? "end" : "start",
-    }));
-    group.lastChild.textContent = `${city.name}${isStart ? " · Start" : ""}${isGoal ? " · Destination" : ""}`;
+    if (labelPosition) {
+      const label = makeSvg("text", {
+        x: labelPosition.x, y: labelPosition.y,
+        class: `map-city-label${isStart || isGoal ? " is-endpoint" : ""}`,
+        "text-anchor": labelPosition.anchor,
+      });
+      label.textContent = `${city.name}${isStart ? " · Start" : ""}${isGoal ? " · Destination" : ""}`;
+      group.append(label);
+    }
     attachMapTooltip(group, title.textContent, point);
     layerCities.append(group);
   });
@@ -416,9 +461,10 @@ async function loadMeta() {
     meta = data;
     addOptions(elements.start, data.cities, "Islamabad");
     addOptions(elements.goal, data.cities, "Gilgit");
-    addOptions(elements.via, data.cities, "", true);
+    refreshWaypointOptions();
     elements.submit.disabled = false;
     renderRules();
+    renderRegionIndex();
     renderScenarios();
     renderMap(null);
   } catch (error) {
@@ -433,6 +479,8 @@ elements.form.addEventListener("submit", (event) => {
   event.preventDefault();
   submitPlan();
 });
+elements.start.addEventListener("change", refreshWaypointOptions);
+elements.goal.addEventListener("change", refreshWaypointOptions);
 document.getElementById("alert-dismiss").addEventListener("click", clearError);
 elements.themeToggle.addEventListener("click", toggleTheme);
 setTheme();

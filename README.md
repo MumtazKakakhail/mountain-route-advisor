@@ -19,7 +19,8 @@ python src/advisor.py Islamabad Skardu --month 1 --weather heavy --vehicle 4x4
 python tests/run_scenarios.py                              # evaluation + writes reports/results.md
 ```
 Weather: `none`, `moderate`, `heavy`. Vehicle: `sedan`, `4x4`. Month: 1-12.
-Cities: Islamabad, Abbottabad, Mansehra, Naran, Besham, Chilas, Gilgit, Hunza, Skardu, Peshawar, Mingora.
+Cities and road connections load from `data/cities.csv` and `data/roads.csv`; the expanded web UI
+groups destinations into five regional clusters.
 
 ## Run the web UI
 ```
@@ -27,6 +28,11 @@ python src/api.py
 ```
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The local, standard-library-only
 server provides the JSON API and serves the frontend; press Ctrl+C in the terminal to stop it.
+The network includes the Chitral–Shandur–Ghizer corridor and expanded Hunza, Khunjerab, Skardu,
+Deosai, and Astore destinations. Use **Prefer route via** to request a pass or town, such as Shandur
+Pass, when exploring a longer alternative. Added road distances and risk flags are prototype
+estimates, not verified travel or safety information. Fairy Meadows is represented by its
+road-accessible trailhead; reaching the meadow requires hiking.
 
 ## Folder structure
 ```
@@ -47,7 +53,8 @@ mountain-route-advisor/
 │   ├── styles.css          responsive Glacier theme
 │   └── app.js              plain JavaScript UI and interactive map
 ├── tests/
-│   └── run_scenarios.py    6 test scenarios + correctness checks
+│   ├── run_scenarios.py    6 test scenarios + correctness checks
+│   └── test_network_api.py expanded destination and waypoint checks
 ├── reports/
 │   ├── results.md          generated results tables
 │   ├── DOCUMENTATION_TEMPLATE.md
@@ -66,6 +73,11 @@ mountain-route-advisor/
    multiplier is at least 1, so the heuristic stays admissible and A\* stays optimal.
 4. **Explanation**: backward chaining answers "why is this road risky or closed?" by finding the
    rules that prove that risk level.
+
+Run the focused expanded-network checks with:
+```
+python -m unittest discover -s tests -p test_network_api.py
+```
 
 ## Syllabus topics used
 Problem representation, BFS, DFS, progressive deepening, uniform cost / branch-and-bound style

@@ -163,11 +163,13 @@
             </div>
             <span class="map-caption">Northern Pakistan · schematic</span>
           </div>
-          <div class="map-frame" id="map-frame">
-            <svg id="network-map" viewBox="0 0 840 440" role="group" aria-label="Interactive map of cities and road risks" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="region-index" id="region-index" aria-label="Regions shown on the map"></div>
+          <div class="map-frame" id="map-frame" tabindex="0" role="region" aria-label="Interactive schematic road map. Scroll horizontally on small screens.">
+            <svg id="network-map" viewBox="0 0 960 520" role="group" aria-label="Interactive map of cities and road risks" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="map-tooltip" id="map-tooltip" role="status" hidden></div>
           </div>
           <div class="map-legend" aria-label="Map legend">
+            <span><i class="legend-line risk-unassessed"></i>Not assessed</span>
             <span><i class="legend-line risk-low"></i>Low</span>
             <span><i class="legend-line risk-medium"></i>Medium</span>
             <span><i class="legend-line risk-high"></i>High</span>
